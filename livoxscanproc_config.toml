@@ -1,0 +1,110 @@
+# livoxscanproc — minimal configuration
+# Set project_dir to the directory that contains stations.csv.
+# stations.csv must include: scan_id, filename, use (boolean).
+# Optional pose fields: x, y, z, roll_deg, pitch_deg, yaw_deg.
+
+project_dir = "/full/path/to/project_dir"
+
+# --------------------------------------------------
+# Stage Configuration
+# Each stage has:
+#   enabled = whether it runs
+#   output  = whether results are written to /output/<stage>/
+# --------------------------------------------------
+
+[import]
+enabled = true
+output = false
+read_mode = "whole"      # "whole" or "chunked"
+chunksize_rows = 0       # only used if read_mode == "chunked"
+# Basic filtering happens at import time (livox_import.read_livox_csv(...))
+drop_zero_returns = true
+min_range_m = 0.0
+max_range_m = 50.0
+
+[sor_filtering]
+enabled = true
+output = false
+# Statistical Outlier Removal (Open3D-backed)
+sor_nb_neighbors = 20
+sor_std_ratio = 2.0
+
+[ror_filtering]
+enabled = false
+output = false
+# Radius Outlier Removal (Open3D-backed)
+ror_radius_m = 0.05
+ror_min_neighbors = 5
+
+[dbscan_filtering]
+enabled = false
+output = true
+# DBSCAN clustering filter (Open3D-backed)
+dbscan_eps = 0.05
+dbscan_min_points = 5
+dbscan_keep_largest = true
+
+[apply_station_poses]
+enabled = true
+output = false
+yaw_input_convention = "compass_360"  # options: "compass_360", "compass_signed_180", "math"
+# If apply_station_poses is enabled, all included stations must contain complete
+# x,y,z,roll_deg,pitch_deg,yaw_deg fields or the run fails.
+
+[ICP_coarse_sequential_registration]
+enabled = true
+output = true
+# ICP_coarse_sequential_registration is a “bring clouds into the basin” step for rough station XYZ.
+# Use large icp_threshold (meters) + coarse icp_downsample_voxel_m (0.2–0.5 m) to tolerate big horizontal offsets.
+# icp_threshold must be >= expected worst-case initial misalignment to form matches.
+# Disable this stage when station positions are well surveyed (total station/RTK) and rough posing is already close.
+icp_method = "point_to_point" # icp_method: "point_to_point" for coarse robustness
+icp_max_iter = 80
+icp_threshold = 4
+icp_downsample_voxel_m = 0.25
+accum_merge_voxel_m = 0.25
+min_fitness = 0.05
+# max_inlier_rmse = 0.50   # optional; leave commented initially
+
+[ICP_sequential_registration]
+enabled = true
+output = true
+# ICP_sequential_registration is a medium-fine adjustement step to get good, but not final, registration of coarsly aligned clouds
+icp_method = "point_to_plane" # "point_to_point" for continued coarse alignment, "point_to_plane" for fine refinement once clouds are already close.
+icp_max_iter = 60
+icp_threshold = 0.50 # smaller icp_threshold supposes clouds are already well-aligned
+icp_downsample_voxel_m = 0.10 # smaller downsample voxel creates finer registration
+accum_merge_voxel_m = 0.05
+min_fitness = 0.15
+# max_inlier_rmse = 0.20   # optional; dataset dependent
+
+[global_pose_graph_registration]
+enabled = false
+output = true
+# global_pose_graph_registration is meant as the final fine registration of well-aligned clouds 
+constraints = "icp"
+icp_method = "point_to_plane"  # icp_method: "point_to_plane" for fine refinement once clouds are already close.
+pose_graph_max_correspondence_distance = 0.25 # smaller distance supposes clouds are already well-aligned
+icp_max_iter = 50
+icp_downsample_voxel_m = 0.05 # smaller downsample voxel creates finer registration
+adjacent_only = false
+min_edge_fitness = 0.20
+# max_edge_inlier_rmse = 0.20  # optional
+
+[apply_true_north_rotation]
+enabled = false
+output = true
+# Rotation offset (degrees) to rotate the globally-registered dataset from grid north
+# (direction of +X axis) to true north. Positive values rotate counterclockwise.
+northing_offset_deg = 0.0
+
+[merge_fusion]
+enabled = true
+output = true
+voxel_size_m = 0.01   # 0 disables voxel fusion
+
+[export]
+enabled = true
+output = true
+formats = ["csv"]     # "csv" always supported; "las" optional dependency
+

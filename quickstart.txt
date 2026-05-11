@@ -1,0 +1,43 @@
+Quickstart — Virtual Environment Setup and Run
+
+This project requires Python ≥ 3.10.
+
+1. Create and Activate a Virtual Environment
+
+From inside the project directory:
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+You should now see (.venv) in your shell prompt.
+
+Upgrade packaging tools:
+
+pip install --upgrade pip setuptools wheel
+2. Install Required Dependencies
+
+Install core dependencies:
+
+pip install numpy pandas open3d
+
+If using Python < 3.11, also install:
+
+pip install tomli
+
+If you plan to export LAS files:
+
+pip install laspy
+
+(Optional) Save the environment:
+
+pip freeze > requirements.txt
+3. Run the Pipeline
+
+From the project root:
+
+python livoxscanproc.py livoxscanproc_config.toml
+4. Deactivate the Environment
+
+When finished:
+
+deactivate

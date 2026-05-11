@@ -1,0 +1,5 @@
+stationID,filename,x,y,z,roll_deg,pitch_deg,yaw_deg,use
+1,station1.csv,0,0,1.8,0,20,13,TRUE
+2,station2.csv,7.01,0,1.8,0,20,317,TRUE
+4,station4.csv,-0.19,13.11,1.8,0,20,138,TRUE
+3,station3.csv,6.26,13.11,1.8,0,20,190,TRUE

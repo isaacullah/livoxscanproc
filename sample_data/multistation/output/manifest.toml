@@ -1,0 +1,107 @@
+# livoxscanproc manifest
+# Automatically generated. Overwritten on each run.
+
+manifest_version = "0.1"
+
+[run]
+timestamp_utc = "2026-02-24T23:57:02.246445+00:00"
+project_dir = "sample_data/multistation"
+output_dir = "sample_data/multistation/output"
+status = "success"
+failed_stage = ""
+error_message = ""
+
+[inputs]
+stations_csv = "sample_data/multistation/stations.csv"
+stations_rows_total = 4
+stations_rows_used = 4
+
+[[stages]]
+name = "import"
+enabled = true
+output = false
+output_subdir = ""
+
+[[stages]]
+name = "sor_filtering"
+enabled = true
+output = false
+output_subdir = ""
+
+[[stages]]
+name = "ror_filtering"
+enabled = true
+output = false
+output_subdir = ""
+
+[[stages]]
+name = "dbscan_filtering"
+enabled = false
+output = false
+output_subdir = ""
+
+[[stages]]
+name = "apply_station_poses"
+enabled = true
+output = false
+output_subdir = ""
+
+[[stages]]
+name = "ICP_coarse_sequential_registration"
+enabled = true
+output = true
+output_subdir = "ICP_coarse_sequential_registration"
+
+[[stages]]
+name = "ICP_sequential_registration"
+enabled = true
+output = true
+output_subdir = "ICP_sequential_registration"
+
+[[stages]]
+name = "global_pose_graph_registration"
+enabled = true
+output = true
+output_subdir = "global_pose_graph_registration"
+
+[[stages]]
+name = "apply_true_north_rotation"
+enabled = false
+output = true
+output_subdir = "apply_true_north_rotation"
+
+[[stages]]
+name = "merge_fusion"
+enabled = true
+output = true
+output_subdir = "merge_fusion"
+
+[[stages]]
+name = "export"
+enabled = true
+output = true
+output_subdir = "export"
+
+[[scans]]
+scan_id = "1"
+source_file = "sample_data/multistation/station1.csv"
+status = "success"
+error_message = ""
+
+[[scans]]
+scan_id = "2"
+source_file = "sample_data/multistation/station2.csv"
+status = "success"
+error_message = ""
+
+[[scans]]
+scan_id = "4"
+source_file = "sample_data/multistation/station4.csv"
+status = "success"
+error_message = ""
+
+[[scans]]
+scan_id = "3"
+source_file = "sample_data/multistation/station3.csv"
+status = "success"
+error_message = ""
